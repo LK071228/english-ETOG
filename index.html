@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>E TO G ENGLISH WORD · 拼寫練習</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+            background-image: url('default.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            margin: 0;
+            backdrop-filter: blur(2px);
+        }
+
+        /* 核心玻璃卡片 */
+        .master-glass {
+            width: 820px;
+            max-width: 94%;
+            background: rgba(245, 245, 250, 0.55);
+            border-radius: 48px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(28px) saturate(180%);
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+            padding: 32px 40px;
+            transition: all 0.2s ease;
+        }
+
+        /* 頂部資訊膠囊 */
+        .stats-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .stat-badge {
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 100px;
+            padding: 8px 22px;
+            font-weight: 600;
+            font-size: 15px;
+            color: #1c1c1e;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.2px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .stat-badge span {
+            font-weight: 700;
+            color: #1c1c1e;
+            background: rgba(0,0,0,0.08);
+            padding: 0 6px;
+            border-radius: 40px;
+            font-size: 16px;
+        }
+
+        .streak span {
+            color: #c45a00;
+            background: rgba(255, 149, 0, 0.15);
+        }
+
+        /* 中文解釋 */
+        .chinese-meaning {
+            font-size: 48px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 32px;
+            letter-spacing: -0.5px;
+            color: #101010;
+            text-shadow: 0 2px 5px rgba(255,255,240,0.3);
+            word-break: keep-all;
+        }
+
+        /* 字母輸入區塊凸顯 */
+        .word-puzzle-area {
+            background: rgba(30, 30, 45, 0.08);
+            border-radius: 42px;
+            padding: 28px 20px;
+            margin-bottom: 40px;
+            transition: all 0.2s;
+        }
+
+        .word-display {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 12px 18px;
+            width: 100%;
+        }
+
+        .word-group {
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 14px;
+            border-radius: 28px;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        /* 繽紛字母框 */
+        .char-box {
+            width: 58px;
+            height: 68px;
+            font-size: 32px;
+            font-weight: 700;
+            text-align: center;
+            font-family: 'SF Mono', 'Menlo', monospace;
+            background: #FFFEF7;
+            border: 2.5px solid #FFB347;
+            border-radius: 18px;
+            color: #1e2a3e;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: 0 6px 0 #e08e2e;
+            text-transform: lowercase;
+            outline: none;
+            letter-spacing: 1px;
+        }
+
+        .char-box[data-width="narrow"] {
+            width: 44px;
+        }
+        .char-box[data-width="wide"] {
+            width: 72px;
+        }
+        .char-box[data-width="normal"] {
+            width: 58px;
+        }
+
+        .char-box:focus {
+            border-color: #5e5ce6;
+            background: #FFFFFF;
+            box-shadow: 0 0 0 4px rgba(94, 92, 230, 0.4), 0 4px 8px rgba(0,0,0,0.1);
+            transform: scale(1.02);
+        }
+
+        .char-box.revealed {
+            background: #2C2F36;
+            border-color: #6C6F78;
+            color: #F2F2F6;
+            font-weight: 600;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.2), 0 2px 5px rgba(0,0,0,0.1);
+            cursor: default;
+        }
+
+        .char-box.correct {
+            background: #D2F0D6;
+            border-color: #2C9B4E !important;
+            color: #0B4619;
+            box-shadow: 0 0 0 2px rgba(44, 155, 78, 0.5);
+        }
+
+        .char-box.hint-used {
+            background: #FFE1DE;
+            border-color: #FF6B5C !important;
+            color: #A51C0C;
+            box-shadow: 0 0 0 2px rgba(255, 107, 92, 0.4);
+        }
+
+        .space {
+            width: 28px;
+            height: 10px;
+            background: radial-gradient(circle, rgba(0,0,0,0.1) 2px, transparent 2px);
+            background-size: 8px 8px;
+            border-radius: 20px;
+        }
+
+        .footer-control {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.5);
+            padding-top: 28px;
+            margin-top: 8px;
+        }
+
+        .hint-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .hint-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #2c2c2e;
+            background: rgba(245, 245, 250, 0.4);
+            padding: 6px 16px;
+            border-radius: 100px;
+            backdrop-filter: blur(4px);
+        }
+
+        kbd {
+            background: #F2F2F6;
+            border-radius: 8px;
+            padding: 3px 8px;
+            font-size: 12px;
+            font-family: monospace;
+            font-weight: 700;
+            box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(0,0,0,0.1);
+            margin: 0 2px;
+        }
+
+        .btn-skip {
+            background: rgba(255, 255, 255, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            padding: 14px 36px;
+            border-radius: 60px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #1c1c1e;
+            backdrop-filter: blur(16px);
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08), inset 0 1px 1px rgba(255,255,240,0.7);
+        }
+
+        .btn-skip:hover {
+            background: rgba(255, 255, 255, 0.7);
+            transform: translateY(-3px) scale(1.02);
+            border-color: rgba(255, 215, 120, 0.9);
+            box-shadow: 0 20px 30px -8px rgba(0, 0, 0, 0.2), 0 0 0 2px rgba(94,92,230,0.2);
+            color: #4a48c6;
+        }
+
+        .btn-skip:active {
+            transform: translateY(2px) scale(0.98);
+        }
+
+        .arrow {
+            transition: transform 0.25s ease;
+        }
+
+        .btn-skip:hover .arrow {
+            transform: translateX(6px);
+        }
+
+        @media (max-width: 650px) {
+            .master-glass {
+                padding: 22px 22px;
+            }
+            .chinese-meaning {
+                font-size: 36px;
+            }
+            .char-box {
+                width: 48px;
+                height: 56px;
+                font-size: 28px;
+                border-width: 2px;
+            }
+            .char-box[data-width="narrow"] {
+                width: 38px;
+            }
+            .char-box[data-width="wide"] {
+                width: 60px;
+            }
+            .word-group {
+                gap: 6px;
+                padding: 6px 10px;
+            }
+            .btn-skip {
+                padding: 10px 28px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="master-glass">
+    <!-- 頭部 學習統計 -->
+    <div class="stats-row">
+        <div class="stat-badge">📘 已背單字 <span id="learnedCount">0</span></div>
+        <div class="stat-badge streak">🔥 連續背對 <span id="streakCount">0</span></div>
+    </div>
+
+    <!-- 中央拼寫區塊 -->
+    <div class="chinese-meaning" id="zhMeaning">載入字庫中...</div>
+
+    <div class="word-puzzle-area">
+        <div class="word-display" id="wordDisplay"></div>
+    </div>
+
+    <!-- 底部功能 -->
+    <div class="footer-control">
+        <div class="hint-panel">
+            <div class="hint-item">
+                <span>⚡</span>
+                <span>不會時按下 <kbd>Ctrl</kbd> 鍵</span>
+            </div>
+            <div class="hint-item">
+                <span>✨</span>
+                <span>系統自動填入正確答案</span>
+            </div>
+        </div>
+        <button class="btn-skip" id="skipBtn">跳過此題 <span class="arrow">➔</span></button>
+    </div>
+</div>
+
+<script>
+    // ----------------------------- 完整詞庫 (根據您提供的內容整合，包含 a/an, ability, baby, cab, 完整保留) -----------------------------
+    const vocabulary = [
+     { "en": "Each", "zh": "每个" },
+  { "en": "Ear", "zh": "耳朵" },
+  { "en": "Earache", "zh": "耳痛" },
+  { "en": "Early", "zh": "早的；提早" },
+  { "en": "Earn", "zh": "挣得；赢得" },
+  { "en": "Earring", "zh": "耳环" },
+  { "en": "Earth", "zh": "地球；泥土" },
+  { "en": "East", "zh": "东；东方" },
+  { "en": "Eastern", "zh": "东方的" },
+  { "en": "Easily", "zh": "容易地" },
+  { "en": "Easy", "zh": "容易的" },
+  { "en": "Easygoing", "zh": "随和的" },
+  { "en": "Eat", "zh": "吃" },
+  { "en": "Economics", "zh": "经济学" },
+  { "en": "Edge", "zh": "边缘；边" },
+  { "en": "Education", "zh": "教育" },
+  { "en": "Effect", "zh": "影响；效果" },
+  { "en": "Efficient", "zh": "有效率的" },
+  { "en": "Effort", "zh": "努力；尽力" },
+  { "en": "Egg", "zh": "鸡蛋" },
+  { "en": "Either", "zh": "两者之一；也不" },
+  { "en": "Elbow", "zh": "肘部" },
+  { "en": "Elder", "zh": "年长的" },
+  { "en": "Elderly", "zh": "年老的" },
+  { "en": "Election", "zh": "选举" },
+  { "en": "Electric", "zh": "电的；用电的" },
+  { "en": "Electricity", "zh": "电；电力" },
+  { "en": "Electronic", "zh": "电子的" },
+  { "en": "Elementary", "zh": "初级的；基础的" },
+  { "en": "Elephant", "zh": "大象" },
+  { "en": "Elevator", "zh": "电梯" },
+  { "en": "Else", "zh": "别的；其他的" },
+  { "en": "Email", "zh": "电子邮件" },
+  { "en": "Embarrassed", "zh": "尴尬的（形容人）" },
+  { "en": "Embarrassing", "zh": "令人尴尬的（形容事物）" },
+  { "en": "Embassy", "zh": "大使馆" },
+  { "en": "Emergency", "zh": "紧急情况" },
+  { "en": "Employ", "zh": "雇佣" },
+  { "en": "Employee", "zh": "雇员" },
+  { "en": "Employer", "zh": "雇主" },
+  { "en": "Employment", "zh": "就业；工作" },
+  { "en": "Empty", "zh": "空的" },
+  { "en": "Encourage", "zh": "鼓励" },
+  { "en": "End", "zh": "结束；尽头" },
+  { "en": "Ending", "zh": "结局；结尾" },
+  { "en": "End up", "zh": "最终成为；以……告终" },
+  { "en": "Enemy", "zh": "敌人" },
+  { "en": "Energy", "zh": "能量；精力" },
+  { "en": "Engaged", "zh": "忙碌的；已订婚的" },
+  { "en": "Engine", "zh": "发动机；引擎" },
+  { "en": "Engineer", "zh": "工程师" },
+  { "en": "Engineering", "zh": "工程学" },
+  { "en": "Enjoy", "zh": "享受；喜爱" },
+  { "en": "Enormous", "zh": "巨大的" },
+  { "en": "Enough", "zh": "足够的；充足的" },
+  { "en": "Enquiry", "zh": "询问；咨询" },
+  { "en": "Enter", "zh": "进入；加入" },
+  { "en": "Entertain", "zh": "娱乐；款待" },
+  { "en": "Entertainment", "zh": "娱乐；消遣" },
+  { "en": "Entrance", "zh": "入口" },
+  { "en": "Entry", "zh": "进入；条目" },
+  { "en": "Envelope", "zh": "信封" },
+  { "en": "Environment", "zh": "环境" },
+  { "en": "Environmental", "zh": "环境的" },
+  { "en": "Equal", "zh": "平等的" },
+  { "en": "Equipment", "zh": "设备；器材" },
+  { "en": "Eraser", "zh": "橡皮擦" },
+  { "en": "Escape", "zh": "逃跑；逃脱" },
+  { "en": "Especially", "zh": "特别地；尤其" },
+  { "en": "Essay", "zh": "文章；随笔" },
+  { "en": "Essential", "zh": "必要的；必需的" },
+  { "en": "Euro", "zh": "欧元" },
+  { "en": "Even", "zh": "甚至；即使" },
+  { "en": "Evening", "zh": "晚上" },
+  { "en": "Event", "zh": "事件；活动" },
+  { "en": "Ever", "zh": "曾经；在任何时候" },
+  { "en": "Every", "zh": "每个；每一" },
+  { "en": "Everybody", "zh": "每个人" },
+  { "en": "Everyone", "zh": "每人；人人" },
+  { "en": "Everything", "zh": "每件事；一切" },
+  { "en": "Everywhere", "zh": "到处；处处" },
+  { "en": "Exact", "zh": "精确的；准确的" },
+  { "en": "Exactly", "zh": "精确地；正好" },
+  { "en": "Examination", "zh": "考试；检查" },
+  { "en": "Examiner", "zh": "考官；主考人" },
+  { "en": "Example", "zh": "例子；范例" },
+  { "en": "Excellent", "zh": "优秀的；极好的" },
+  { "en": "Except", "zh": "除……之外" },
+  { "en": "Exchange", "zh": "交换；兑换" },
+  { "en": "Exchange rate", "zh": "汇率" },
+  { "en": "Excited", "zh": "兴奋的（形容人）" },
+  { "en": "Excitement", "zh": "兴奋；激动" },
+  { "en": "Exciting", "zh": "令人兴奋的（形容事物）" },
+  { "en": "Exercise", "zh": "运动；练习" },
+  { "en": "Exhausted", "zh": "精疲力竭的" },
+  { "en": "Exhibition", "zh": "展览；展览会" },
+  { "en": "Exist", "zh": "存在" },
+  { "en": "Exit", "zh": "出口；退出" },
+  { "en": "Expect", "zh": "期待；预料" },
+  { "en": "Expedition", "zh": "远征；探险" },
+  { "en": "Expensive", "zh": "昂贵的" },
+  { "en": "Experience", "zh": "经验；经历" },
+  { "en": "Experienced", "zh": "有经验的" },
+  { "en": "Experiment", "zh": "实验" },
+  { "en": "Expert", "zh": "专家" },
+  { "en": "Explain", "zh": "解释；说明" },
+  { "en": "Explanation", "zh": "解释；说明（名词）" },
+  { "en": "Explode", "zh": "爆炸" },
+  { "en": "Explore", "zh": "探索；勘探" },
+  { "en": "Explorer", "zh": "探险家；探索者" },
+  { "en": "Extra", "zh": "额外的；附加的" },
+  { "en": "Extraordinary", "zh": "非凡的；特别的" },
+  { "en": "Extremely", "zh": "极其；非常" },
+  { "en": "Extreme sport", "zh": "极限运动" },
+  { "en": "Eye", "zh": "眼睛" },
+  { "en": "Face", "zh": "臉；面對" },
+  { "en": "Face to face", "zh": "面對面" },
+  { "en": "Facilities", "zh": "設施；設備" },
+  { "en": "Fact", "zh": "事實；真相" },
+  { "en": "Factory", "zh": "工廠" },
+  { "en": "Fail", "zh": "失敗；不及格" },
+  { "en": "Fair", "zh": "公平的；合理的" },
+  { "en": "Fairly", "zh": "相當地；還算" },
+  { "en": "Fall", "zh": "落下；跌倒" },
+  { "en": "False", "zh": "錯誤的；假的" },
+  { "en": "Familiar", "zh": "熟悉的" },
+  { "en": "Family", "zh": "家庭；家人" },
+  { "en": "Famous", "zh": "著名的" },
+  { "en": "Fan", "zh": "風扇；狂熱愛好者" },
+  { "en": "Fancy", "zh": "花哨的；奇特的" },
+  { "en": "Fantastic", "zh": "極好的；了不起的" },
+  { "en": "Far", "zh": "遠的；遙遠的" },
+  { "en": "Fare", "zh": "車費；費用" },
+  { "en": "Farm", "zh": "農場" },
+  { "en": "Farmer", "zh": "農民" },
+  { "en": "Farming", "zh": "農業；耕作" },
+  { "en": "Fashion", "zh": "時尚；流行款式" },
+  { "en": "Fashionable", "zh": "時髦的；流行的" },
+  { "en": "Fast", "zh": "快的；迅速的" },
+  { "en": "Fasten", "zh": "繫牢；扣緊" },
+  { "en": "Fast food", "zh": "快餐" },
+  { "en": "Fat", "zh": "胖的；脂肪" },
+  { "en": "Father", "zh": "父親" },
+  { "en": "Fault", "zh": "過錯；故障" },
+  { "en": "Favour", "zh": "幫助；恩惠" },
+  { "en": "Favourite", "zh": "最喜歡的" },
+  { "en": "Fax", "zh": "傳真" },
+  { "en": "Fear", "zh": "恐懼；害怕" },
+  { "en": "Fee", "zh": "費用；酬金" },
+  { "en": "Feed", "zh": "喂養；飼養" },
+  { "en": "Feel", "zh": "感覺；觸摸" },
+  { "en": "Feeling", "zh": "感覺；感情" },
+  { "en": "Feel like", "zh": "想要；覺得好像" },
+  { "en": "Female", "zh": "女性的；雌性" },
+  { "en": "Ferry", "zh": "渡輪" },
+  { "en": "Festival", "zh": "節日；慶典" },
+  { "en": "Fetch", "zh": "取來；接某人" },
+  { "en": "Fever", "zh": "發燒；發熱" },
+  { "en": "Few", "zh": "很少的；幾乎沒有" },
+  { "en": "Fiction", "zh": "小說；虛構故事" },
+  { "en": "Field", "zh": "田野；場地" },
+  { "en": "Fight", "zh": "打架；戰鬥" },
+  { "en": "Figure", "zh": "數字；人物" },
+  { "en": "File", "zh": "文件；檔案" },
+  { "en": "Fill", "zh": "填滿；裝滿" },
+  { "en": "Fill in", "zh": "填寫（表格）" },
+  { "en": "Fill up", "zh": "裝滿；填滿" },
+  { "en": "Film", "zh": "電影；膠卷" },
+  { "en": "Film maker", "zh": "電影製作人" },
+  { "en": "Film star", "zh": "電影明星" },
+  { "en": "Final", "zh": "最後的；最終的" },
+  { "en": "Finally", "zh": "最後；終於" },
+  { "en": "Financial", "zh": "金融的；財政的" },
+  { "en": "Find", "zh": "找到；發現" },
+  { "en": "Find out", "zh": "查明；弄清楚" },
+  { "en": "Fine", "zh": "罰款；美好的" },
+  { "en": "Finger", "zh": "手指" },
+  { "en": "Finish", "zh": "完成；結束" },
+  { "en": "Fire", "zh": "火；火災" },
+  { "en": "Firefighter", "zh": "消防員" },
+  { "en": "Firework", "zh": "煙花；煙火" },
+  { "en": "Firm", "zh": "公司；堅固的" },
+  { "en": "First", "zh": "第一；首先" },
+  { "en": "Fist name", "zh": "名字（西方人名的第一部分）" },
+  { "en": "Fish", "zh": "魚；魚肉" },
+  { "en": "Fishing", "zh": "釣魚；捕魚" },
+  { "en": "Fit", "zh": "健康的；適合" },
+  { "en": "Fitness", "zh": "健康；健身" },
+  { "en": "Fix", "zh": "修理；安裝" },
+  { "en": "Flag", "zh": "旗幟" },
+  { "en": "Flat", "zh": "公寓；平坦的" },
+  { "en": "Flavour", "zh": "味道；風味" },
+  { "en": "Flight", "zh": "航班；飛行" },
+  { "en": "Float", "zh": "漂浮；浮動" },
+  { "en": "Food", "zh": "食物" },
+  { "en": "Floor", "zh": "地板；樓層" },
+  { "en": "Flour", "zh": "麵粉" },
+  { "en": "Flow", "zh": "流動；流淌" },
+  { "en": "Flower", "zh": "花" },
+  { "en": "Flu", "zh": "流感" },
+  { "en": "Flute", "zh": "長笛" },
+  { "en": "Fly", "zh": "飛；飛行" },
+  { "en": "Fog", "zh": "霧" },
+  { "en": "Foggy", "zh": "有霧的" },
+  { "en": "Fold", "zh": "折疊；對折" },
+  { "en": "Folk", "zh": "民間的；民俗的" },
+  { "en": "Follow", "zh": "跟隨；遵循" },
+  { "en": "Following", "zh": "接下來的；下列的" },
+  { "en": "Fond", "zh": "喜愛的；喜歡的" },
+  { "en": "Fool", "zh": "傻瓜；愚弄" },
+  { "en": "Foot", "zh": "腳；英尺" },
+  { "en": "Football", "zh": "足球" },
+  { "en": "Footballer", "zh": "足球運動員" },
+  { "en": "For", "zh": "為了；給" },
+  { "en": "Forbidden", "zh": "禁止的" },
+  { "en": "Forecast", "zh": "預測；預報" },
+  { "en": "Foreign", "zh": "外國的" },
+  { "en": "Foreigner", "zh": "外國人" },
+  { "en": "Forest", "zh": "森林" },
+  { "en": "Forever", "zh": "永遠；永久" },
+  { "en": "Forget", "zh": "忘記" },
+  { "en": "Forgive", "zh": "原諒；寬恕" },
+  { "en": "Fork", "zh": "叉子" },
+  { "en": "Form", "zh": "表格；形式" },
+  { "en": "Former", "zh": "前者的；以前的" },
+  { "en": "Fortnight", "zh": "兩週；十四天" },
+  { "en": "Fortunately", "zh": "幸運地" },
+  { "en": "Forward", "zh": "向前；前進" },
+  { "en": "Fountain", "zh": "噴泉" },
+  { "en": "Frame", "zh": "框架；邊框" },
+  { "en": "Free", "zh": "自由的；免費的" },
+  { "en": "Freeze", "zh": "凍結；結冰" },
+  { "en": "Freezer", "zh": "冰箱冷凍室" },
+  { "en": "Freezing", "zh": "極冷的；冰凍的" },
+  { "en": "French fries", "zh": "炸薯條" },
+  { "en": "Frequent", "zh": "頻繁的；經常的" },
+  { "en": "Fresh", "zh": "新鮮的" },
+  { "en": "Fridge", "zh": "冰箱" },
+  { "en": "Fried", "zh": "油炸的；油煎的" },
+  { "en": "Friend", "zh": "朋友" },
+  { "en": "Friendly", "zh": "友好的" },
+  { "en": "Friendship", "zh": "友誼" },
+  { "en": "Frighten", "zh": "使害怕；嚇唬" },
+  { "en": "Frightened", "zh": "害怕的；受驚的" },
+  { "en": "Frightening", "zh": "令人害怕的；嚇人的" },
+  { "en": "Frog", "zh": "青蛙" },
+  { "en": "From", "zh": "從；來自" },
+  { "en": "Front", "zh": "前面；正面" },
+  { "en": "Frozen", "zh": "冷凍的；冰凍的" },
+  { "en": "Fruit", "zh": "水果" },
+  { "en": "Fry", "zh": "油炸；油煎" },
+  { "en": "Frying", "zh": "油炸（動名詞）" },
+  { "en": "Fuel", "zh": "燃料" },
+  { "en": "Full", "zh": "滿的；充滿的" },
+  { "en": "Full stop", "zh": "句號；終止符" },
+  { "en": "Full time", "zh": "全職的" },
+  { "en": "Fully", "zh": "完全地；充分地" },
+  { "en": "Fun", "zh": "樂趣；玩笑" },
+  { "en": "Funny", "zh": "有趣的；滑稽的" },
+  { "en": "Furniture", "zh": "家具" },
+  { "en": "Further", "zh": "進一步的；更遠的" },
+  { "en": "Furthest", "zh": "最遠的；最大程度的" },
+  { "en": "Future", "zh": "未來；將來" },
+{ "en": "Gain", "zh": "獲得；贏得" },
+  { "en": "Gallery", "zh": "畫廊；美術館" },
+  { "en": "Game", "zh": "遊戲；比賽" },
+  { "en": "Gap", "zh": "缺口；間隙" },
+  { "en": "Garage", "zh": "車庫；汽車修理廠" },
+  { "en": "Garden", "zh": "花園" },
+  { "en": "Garlic", "zh": "大蒜" },
+  { "en": "Gas", "zh": "氣體；汽油（美式）" },
+  { "en": "Gas station", "zh": "加油站" },
+  { "en": "Gate", "zh": "大門；出入口" },
+  { "en": "General", "zh": "一般的；總體的" },
+  { "en": "Generation", "zh": "一代人；世代" },
+  { "en": "Generous", "zh": "慷慨的；大方的" },
+  { "en": "Geography", "zh": "地理" },
+  { "en": "Get", "zh": "得到；獲得" },
+  { "en": "Get along", "zh": "相處；進展" },
+  { "en": "Get back", "zh": "回來；取回" },
+  { "en": "Get down", "zh": "下來；寫下" },
+  { "en": "Get fit", "zh": "變得健康" },
+  { "en": "Get in", "zh": "進入；到達" },
+  { "en": "Get off", "zh": "下車；脫下" },
+  { "en": "Get on", "zh": "上車；進展" },
+  { "en": "Get rid of", "zh": "擺脫；除去" },
+  { "en": "Get up", "zh": "起床；站起來" },
+  { "en": "Giant", "zh": "巨大的；巨人" },
+  { "en": "Gift", "zh": "禮物；天賦" },
+  { "en": "Giraffe", "zh": "長頸鹿" },
+  { "en": "Girl", "zh": "女孩" },
+  { "en": "Girlfriend", "zh": "女朋友" },
+  { "en": "Give", "zh": "給；給予" },
+  { "en": "Give back", "zh": "歸還；退回" },
+  { "en": "Give out", "zh": "分發；發出" },
+  { "en": "Give up", "zh": "放棄；戒除" },
+  { "en": "Give way", "zh": "讓路；讓步" },
+  { "en": "Glad", "zh": "高興的；樂意的" },
+  { "en": "Glance", "zh": "瞥一眼；掃視" },
+  { "en": "Glass", "zh": "玻璃；玻璃杯" },
+  { "en": "Glasses", "zh": "眼鏡" },
+  { "en": "Global warming", "zh": "全球變暖" },
+  { "en": "Glove", "zh": "手套" },
+  { "en": "Go", "zh": "去；走" },
+  { "en": "Goal", "zh": "目標；進球" },
+  { "en": "Goalkeeper", "zh": "守門員" },
+  { "en": "Goat", "zh": "山羊" },
+  { "en": "Go for", "zh": "選擇；努力獲取" },
+  { "en": "Gold", "zh": "金子；黃金" },
+  { "en": "Golden", "zh": "金色的；黃金般的" },
+  { "en": "Golf", "zh": "高爾夫球" },
+  { "en": "Good", "zh": "好的；優良的" },
+  { "en": "Good afternoon", "zh": "下午好" },
+  { "en": "Good-looking", "zh": "好看的；漂亮的" },
+  { "en": "Good morning", "zh": "早上好" },
+  { "en": "Go off", "zh": "爆炸；突然響起" },
+  { "en": "Go out", "zh": "出去；熄滅" },
+  { "en": "Gorgeous", "zh": "華麗的；極好的" },
+  { "en": "Government", "zh": "政府" },
+  { "en": "Grab", "zh": "抓住；攫取" },
+  { "en": "Grade", "zh": "等級；年級" },
+  { "en": "Graduation", "zh": "畢業" },
+  { "en": "Gram", "zh": "克（重量單位）" },
+  { "en": "Grammar", "zh": "語法" },
+  { "en": "Grandchild", "zh": "孫輩；孫子/孫女" },
+  { "en": "Grand", "zh": "宏偉的；極好的" },
+  { "en": "Granddaughter", "zh": "孫女" },
+  { "en": "Grandma", "zh": "奶奶" },
+  { "en": "Grandmother", "zh": "祖母" },
+  { "en": "Grandpa", "zh": "爺爺" },
+  { "en": "Grandparent", "zh": "祖父母" },
+  { "en": "Grandson", "zh": "孫子" },
+  { "en": "Granny", "zh": "奶奶（暱稱）" },
+  { "en": "Grant", "zh": "撥款；補助金" },
+  { "en": "Grape", "zh": "葡萄" },
+  { "en": "Graphics", "zh": "圖形；圖像" },
+  { "en": "Grass", "zh": "草；草地" },
+  { "en": "Grateful", "zh": "感激的；感謝的" },
+  { "en": "Great", "zh": "偉大的；極好的" },
+  { "en": "Green", "zh": "綠色；綠色的" },
+  { "en": "Greet", "zh": "問候；打招呼" },
+  { "en": "Greeting", "zh": "問候語；招呼" },
+  { "en": "Grey", "zh": "灰色；灰色的" },
+  { "en": "Grill", "zh": "烤架；燒烤" },
+  { "en": "Grilled", "zh": "烤制的" },
+  { "en": "Grocery", "zh": "食品雜貨；雜貨店" },
+  { "en": "Groom", "zh": "新郎" },
+  { "en": "Ground", "zh": "地面；土地" },
+  { "en": "Group", "zh": "組；團體" },
+  { "en": "Grow", "zh": "生長；種植" },
+  { "en": "Grow up", "zh": "長大；成長" },
+  { "en": "Guard", "zh": "守衛；警衛" },
+  { "en": "Guess", "zh": "猜測" },
+  { "en": "Guest", "zh": "客人" },
+  { "en": "Guest-house", "zh": "賓館；客棧" },
+  { "en": "Guide", "zh": "導遊；指南" },
+  { "en": "Guidebook", "zh": "旅行指南" },
+  { "en": "Guilty", "zh": "有罪的；內疚的" },
+  { "en": "Guitar", "zh": "吉他" },
+  { "en": "Guitarist", "zh": "吉他手" },
+  { "en": "Gum", "zh": "牙齦；口香糖" },
+  { "en": "Gun", "zh": "槍" },
+  { "en": "Guy", "zh": "傢伙；人" },
+  { "en": "Gym", "zh": "體育館；健身房" },
+  { "en": "Gymnastics", "zh": "體操" }
+
+
+
+    ];
+
+    // 應用狀態
+    let currentWord = "";
+    let currentWordObj = null;
+    let inputElementsList = [];
+    let isLocked = false;
+    let learnedTotal = 0;
+    let streakTotal = 0;
+
+    const zhMeaningSpan = document.getElementById("zhMeaning");
+    const wordDisplayDiv = document.getElementById("wordDisplay");
+    const learnedSpan = document.getElementById("learnedCount");
+    const streakSpan = document.getElementById("streakCount");
+    const skipBtn = document.getElementById("skipBtn");
+
+    function getRandomWord() {
+        const idx = Math.floor(Math.random() * vocabulary.length);
+        return { ...vocabulary[idx] };
+    }
+
+    function getWidthAttr(ch) {
+        const lower = ch.toLowerCase();
+        if (['i', 'l', 'j', 't', 'f', 'r', '1', '!', '?', '.', '/'].includes(lower)) return "narrow";
+        if (['w', 'm', 'W', 'M'].includes(ch)) return "wide";
+        return "normal";
+    }
+
+    function renderWord(wordStr, meaning) {
+        wordDisplayDiv.innerHTML = "";
+        inputElementsList = [];
+        zhMeaningSpan.textContent = meaning;
+
+        const wordParts = wordStr.split(" ");
+        wordParts.forEach((part, idxPart) => {
+            const groupDiv = document.createElement("div");
+            groupDiv.className = "word-group";
+
+            for (let i = 0; i < part.length; i++) {
+                const ch = part[i];
+                const input = document.createElement("input");
+                input.type = "text";
+                input.maxLength = 1;
+                input.classList.add("char-box");
+                const widthType = getWidthAttr(ch);
+                input.setAttribute("data-width", widthType);
+                if (widthType === "narrow") input.style.width = "44px";
+                else if (widthType === "wide") input.style.width = "72px";
+                else input.style.width = "58px";
+                
+                input.dataset.char = ch.toLowerCase();
+                
+                if (i === 0 || !/[a-zA-Z]/.test(ch)) {
+                    input.value = ch;
+                    input.readOnly = true;
+                    input.classList.add("revealed");
+                } else {
+                    inputElementsList.push(input);
+                    input.addEventListener("input", (e) => {
+                        if (isLocked) return;
+                        let val = e.target.value.replace(/[^a-zA-Z]/g, "");
+                        if (val.length > 0) {
+                            e.target.value = val.slice(-1).toLowerCase();
+                            const idx = inputElementsList.indexOf(input);
+                            if (idx !== -1 && idx < inputElementsList.length - 1) {
+                                inputElementsList[idx + 1].focus();
+                            }
+                        } else {
+                            e.target.value = "";
+                        }
+                        checkCompletion();
+                    });
+                    input.addEventListener("keydown", (e) => {
+                        const idx = inputElementsList.indexOf(input);
+                        if (e.key === "Backspace" && input.value === "" && idx > 0) {
+                            inputElementsList[idx - 1].focus();
+                            inputElementsList[idx - 1].value = "";
+                            e.preventDefault();
+                            checkCompletion();
+                        }
+                    });
+                    input.addEventListener("focus", (e) => e.target.select());
+                }
+                groupDiv.appendChild(input);
+            }
+            wordDisplayDiv.appendChild(groupDiv);
+            if (idxPart < wordParts.length - 1) {
+                const spacer = document.createElement("div");
+                spacer.className = "space";
+                wordDisplayDiv.appendChild(spacer);
+            }
+        });
+
+        if (inputElementsList.length > 0) {
+            inputElementsList[0].focus();
+        }
+    }
+
+    function checkCompletion() {
+        if (isLocked) return;
+        const allFilled = inputElementsList.every(inp => inp.value.length === 1);
+        if (!allFilled) return;
+        const allCorrect = inputElementsList.every(inp => inp.value.toLowerCase() === inp.dataset.char);
+        if (allCorrect) {
+            isLocked = true;
+            learnedTotal++;
+            streakTotal++;
+            learnedSpan.textContent = learnedTotal;
+            streakSpan.textContent = streakTotal;
+            inputElementsList.forEach(inp => {
+                inp.classList.add("correct");
+                inp.readOnly = true;
+            });
+            setTimeout(() => {
+                loadNewWord();
+            }, 800);
+        }
+    }
+
+    function forceHint() {
+        if (isLocked) return;
+        isLocked = true;
+        streakTotal = 0;
+        streakSpan.textContent = streakTotal;
+        inputElementsList.forEach(inp => {
+            inp.value = inp.dataset.char;
+            inp.classList.add("hint-used");
+            inp.readOnly = true;
+        });
+        setTimeout(() => {
+            loadNewWord();
+        }, 1500);
+    }
+
+    function skipWord() {
+        if (isLocked) return;
+        isLocked = true;
+        streakTotal = 0;
+        streakSpan.textContent = streakTotal;
+        inputElementsList.forEach(inp => {
+            inp.value = inp.dataset.char;
+            inp.classList.add("hint-used");
+            inp.readOnly = true;
+        });
+        setTimeout(() => {
+            loadNewWord();
+        }, 600);
+    }
+
+    function loadNewWord() {
+        const newWordObj = getRandomWord();
+        currentWordObj = newWordObj;
+        currentWord = newWordObj.en;
+        renderWord(currentWord, currentWordObj.zh);
+        isLocked = false;
+    }
+
+    function globalKeyHandler(e) {
+        if (e.key === "Control" && !isLocked) {
+            e.preventDefault();
+            forceHint();
+        }
+    }
+
+    function initApp() {
+        loadNewWord();
+        document.addEventListener("keydown", globalKeyHandler);
+        skipBtn.addEventListener("click", () => skipWord());
+    }
+
+    initApp();
+</script>
+</body>
+</html>
